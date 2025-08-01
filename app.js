@@ -552,19 +552,6 @@ function displaySuccessResult(data, formData, realDistance = null) {
             <p><strong>Day of Week:</strong> ${formData.pickup_day} ${isFuture ? '(affects pricing)' : ''}</p>
         </div>
         
-        <div class="trip-summary">
-            <h4>💰 Fare Breakdown</h4>
-            <p><strong>Base Fare:</strong> $${data.base_fare || data.predicted_fare}</p>
-            ${data.passenger_multiplier && data.passenger_multiplier > 1 ? 
-                `<p><strong>Passenger Surcharge:</strong> +${((data.passenger_multiplier - 1) * 100).toFixed(0)}% ${data.passenger_note || ''}</p>` : 
-                ''}
-            <p><strong>Taxes & Fees:</strong> Included in estimate</p>
-            <p><strong>Total (excl. tip):</strong> <span style="font-weight: bold; color: #2ecc71;">$${data.predicted_fare}</span></p>
-            ${data.passenger_multiplier && data.passenger_multiplier > 1 ? 
-                `<p style="color: #7f8c8d; font-size: 0.9em;"><em>Large groups (${formData.passenger_count}+ passengers) typically require larger vehicles</em></p>` : 
-                ''}
-        </div>
-        
         <p><small>💡 <strong>Tip:</strong> Consider adding 18-20% gratuity for your driver</small></p>
         <p><small>📊 Estimate considers day of week and time for accurate pricing</small></p>
         ${isFuture ? '<p><small>🔮 <strong>Future Booking:</strong> Prices may vary based on actual demand and traffic</small></p>' : ''}
@@ -925,19 +912,29 @@ function generateFareInsights(fareData) {
         `<strong>Cheapest:</strong> Around ${cheapestTime} ($${Math.min(...timeData).toFixed(2)}) | 
          <strong>Most expensive:</strong> Around ${expensiveTime} ($${Math.max(...timeData).toFixed(2)})`;
     
-    // Generate money-saving tips
-    const tips = [
+    // Generate all possible money-saving tips
+    const allTips = [
         `Book rides on ${cheapestDay} to save up to $${(Math.max(...dayData) - Math.min(...dayData)).toFixed(2)} per trip`,
         `Avoid weekend nights (Friday-Sunday) when fares are 20-40% higher`,
         `Travel around ${cheapestTime} for the lowest fares of the day`,
         `Rush hours (7-9 AM, 5-8 PM) typically cost 15-25% more`,
         `Late night rides (12-4 AM) have surge pricing due to limited availability`,
         `Wednesday is typically the cheapest day for NYC taxi rides`,
-        `Large groups (5+ passengers) require bigger vehicles with 35% surcharge`
+        `Large groups (5+ passengers) require bigger vehicles with 35% surcharge`,
+        `Pre-book your rides during peak hours to avoid surge pricing`,
+        `Consider walking short distances (under 0.5 miles) to save on minimum fare`,
+        `Airport trips during off-peak hours can save you 20-30%`,
+        `Sharing rides with apps can reduce costs for longer trips`,
+        `Bad weather increases demand - plan accordingly or use public transport`
     ];
     
+    // Randomly select 3-4 tips
+    const numTips = Math.random() > 0.5 ? 3 : 4;
+    const shuffledTips = [...allTips].sort(() => Math.random() - 0.5);
+    const selectedTips = shuffledTips.slice(0, numTips);
+    
     document.getElementById('savingTips').innerHTML = 
-        tips.map(tip => `<li>${tip}</li>`).join('');
+        selectedTips.map(tip => `<li>${tip}</li>`).join('');
 }
 
 // Export functions for global access
